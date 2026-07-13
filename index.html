@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexora — Build Smarter</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:#05030f;
+  color:#e8e0ff;
+  overflow-x:hidden;
+}
+:root{
+  --bg:#05030f;
+  --bg2:#0b0720;
+  --surface:rgba(255,255,255,0.04);
+  --glass:rgba(120,60,255,0.07);
+  --glass-border:rgba(160,100,255,0.18);
+  --purple:#a855f7;
+  --purple2:#7c3aed;
+  --purple3:#c084fc;
+  --neon:#d946ef;
+  --neon2:#818cf8;
+  --text:#e8e0ff;
+  --muted:#9580c8;
+  --font-display:'Orbitron',monospace;
+  --font-body:'DM Sans',sans-serif;
+}
+
+/* ── Animated bg orbs ── */
+.orb{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0;animation:orbFloat 20s ease-in-out infinite alternate;}
+.orb1{width:700px;height:700px;background:radial-gradient(circle,rgba(124,58,237,.35),transparent 70%);top:-200px;left:-200px;animation-duration:22s;}
+.orb2{width:500px;height:500px;background:radial-gradient(circle,rgba(217,70,239,.25),transparent 70%);bottom:-100px;right:-100px;animation-duration:28s;animation-delay:-10s;}
+.orb3{width:400px;height:400px;background:radial-gradient(circle,rgba(99,102,241,.2),transparent 70%);top:40%;left:50%;animation-duration:35s;animation-delay:-16s;}
+@keyframes orbFloat{
+  0%{transform:translate(0,0) scale(1)}
+  33%{transform:translate(50px,-40px) scale(1.08)}
+  66%{transform:translate(-30px,50px) scale(.94)}
+  100%{transform:translate(40px,20px) scale(1.04)}
+}
+
+/* ── Starfield ── */
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.stars::before,.stars::after{
+  content:'';position:absolute;inset:0;
+  background-image:
+    radial-gradient(1px 1px at 10% 20%,rgba(200,180,255,.6) 0%,transparent 100%),
+    radial-gradient(1px 1px at 30% 70%,rgba(200,180,255,.4) 0%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 55% 15%,rgba(200,180,255,.7) 0%,transparent 100%),
+    radial-gradient(1px 1px at 75% 45%,rgba(200,180,255,.5) 0%,transparent 100%),
+    radial-gradient(1px 1px at 90% 80%,rgba(200,180,255,.4) 0%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 20% 90%,rgba(200,180,255,.6) 0%,transparent 100%),
+    radial-gradient(1px 1px at 65% 60%,rgba(200,180,255,.3) 0%,transparent 100%),
+    radial-gradient(1px 1px at 45% 35%,rgba(200,180,255,.5) 0%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 85% 25%,rgba(200,180,255,.7) 0%,transparent 100%),
+    radial-gradient(1px 1px at 5% 55%,rgba(200,180,255,.4) 0%,transparent 100%);
+  animation:twinkle 6s ease-in-out infinite alternate;
+}
+.stars::after{animation-delay:-3s;opacity:.6;}
+@keyframes twinkle{0%{opacity:.4}100%{opacity:1}}
+
+/* ── NAVBAR ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.2rem 5%;
+  background:rgba(5,3,15,0.7);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--glass-border);
+  animation:navIn .8s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes navIn{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}
+
+.logo{
+  font-family:var(--font-display);
+  font-size:1.3rem;font-weight:800;
+  color:var(--text);text-decoration:none;letter-spacing:2px;
+  text-shadow:0 0 20px rgba(168,85,247,.6);
+}
+.logo span{color:var(--purple);text-shadow:0 0 30px var(--purple);}
+
+.nav-links{display:flex;align-items:center;gap:2.5rem;list-style:none;}
+.nav-links a{
+  font-size:.83rem;font-weight:500;color:var(--muted);
+  text-decoration:none;letter-spacing:.5px;text-transform:uppercase;
+  transition:color .2s,text-shadow .2s;
+}
+.nav-links a:hover{color:var(--purple3);text-shadow:0 0 12px rgba(192,132,252,.5);}
+
+.nav-cta{
+  background:linear-gradient(135deg,var(--purple2),var(--neon)) !important;
+  color:#fff !important;padding:.5rem 1.4rem !important;
+  font-weight:600 !important;border-radius:2px;
+  box-shadow:0 0 20px rgba(124,58,237,.4) !important;
+  transition:box-shadow .2s,transform .2s !important;
+}
+.nav-cta:hover{box-shadow:0 0 35px rgba(124,58,237,.7) !important;transform:translateY(-1px);text-shadow:none !important;color:#fff !important;}
+
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;background:none;border:none;}
+.hamburger span{display:block;width:22px;height:1.5px;background:var(--purple3);transition:transform .3s,opacity .3s;}
+.hamburger.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg);}
+.hamburger.open span:nth-child(2){opacity:0;}
+.hamburger.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg);}
+
+.mobile-menu{
+  display:none;position:fixed;top:65px;left:0;right:0;
+  background:rgba(5,3,15,.97);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--glass-border);
+  padding:1.5rem 5%;flex-direction:column;gap:1.25rem;z-index:99;
+}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{font-size:1rem;color:var(--text);text-decoration:none;font-weight:500;letter-spacing:.5px;}
+
+/* ── HERO ── */
+#hero{
+  min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+  padding:10rem 5% 6rem;position:relative;overflow:hidden;
+}
+
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(168,85,247,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(168,85,247,.06) 1px,transparent 1px);
+  background-size:80px 80px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 20%,transparent 100%);
+}
+.hero-scanline{
+  position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(168,85,247,.012) 2px,rgba(168,85,247,.012) 4px);
+}
+
+.hero-tag{
+  display:inline-flex;align-items:center;gap:.7rem;
+  background:rgba(168,85,247,.1);
+  border:1px solid rgba(168,85,247,.3);
+  padding:.4rem 1.1rem;font-size:.72rem;font-weight:600;
+  color:var(--purple3);letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:2rem;width:fit-content;
+  box-shadow:0 0 20px rgba(168,85,247,.15);
+  opacity:0;animation:fadeUp .7s cubic-bezier(.16,1,.3,1) .3s both;
+}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--neon);box-shadow:0 0 8px var(--neon);animation:pulseDot 2s ease infinite;}
+@keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.5)}}
+
+h1.hero-headline{
+  font-family:var(--font-display);
+  font-size:clamp(2.8rem,8vw,8rem);
+  font-weight:900;line-height:.9;letter-spacing:1px;
+  margin-bottom:2rem;max-width:900px;
+  opacity:0;animation:fadeUp .8s cubic-bezier(.16,1,.3,1) .45s both;
+}
+h1.hero-headline .line1{display:block;color:var(--text);}
+h1.hero-headline .line2{
+  display:block;
+  background:linear-gradient(135deg,var(--purple),var(--neon),var(--neon2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 30px rgba(168,85,247,.4));
+}
+
+.hero-row{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  gap:2rem;flex-wrap:wrap;
+  opacity:0;animation:fadeUp .7s cubic-bezier(.16,1,.3,1) .6s both;
+}
+.hero-desc{max-width:440px;font-size:1.05rem;color:var(--muted);line-height:1.75;font-weight:300;}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;}
+
+.btn-glow{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:linear-gradient(135deg,var(--purple2),var(--neon));
+  color:#fff;padding:.9rem 2.2rem;
+  font-family:var(--font-display);font-size:.75rem;font-weight:700;
+  text-decoration:none;letter-spacing:1.5px;text-transform:uppercase;
+  box-shadow:0 0 30px rgba(124,58,237,.5),0 0 60px rgba(124,58,237,.2);
+  transition:box-shadow .3s,transform .2s;position:relative;overflow:hidden;
+}
+.btn-glow::after{
+  content:'';position:absolute;inset:0;
+  background:rgba(255,255,255,.12);
+  transform:translateX(-100%);transition:transform .4s ease;
+}
+.btn-glow:hover::after{transform:translateX(0);}
+.btn-glow:hover{box-shadow:0 0 50px rgba(124,58,237,.8),0 0 100px rgba(124,58,237,.3);transform:translateY(-2px);}
+
+.btn-glass{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:var(--glass);color:var(--purple3);
+  border:1px solid var(--glass-border);
+  padding:.9rem 2.2rem;
+  font-family:var(--font-display);font-size:.75rem;font-weight:700;
+  text-decoration:none;letter-spacing:1.5px;text-transform:uppercase;
+  backdrop-filter:blur(10px);
+  transition:border-color .2s,background .2s,transform .2s,box-shadow .2s;
+}
+.btn-glass:hover{border-color:var(--purple);background:rgba(168,85,247,.12);transform:translateY(-2px);box-shadow:0 0 20px rgba(168,85,247,.2);}
+
+.hero-stats{
+  display:flex;gap:3rem;margin-top:5rem;padding-top:2.5rem;
+  border-top:1px solid var(--glass-border);
+  opacity:0;animation:fadeUp .7s cubic-bezier(.16,1,.3,1) .8s both;
+}
+.stat-num{
+  font-family:var(--font-display);font-size:2.4rem;font-weight:800;letter-spacing:-1px;
+  background:linear-gradient(135deg,var(--purple3),var(--neon2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.stat-label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-top:.2rem;}
+
+/* ── Section base ── */
+section{padding:7rem 5%;position:relative;z-index:1;}
+.eyebrow{
+  display:flex;align-items:center;gap:.75rem;
+  font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:3px;
+  color:var(--purple3);margin-bottom:1rem;
+  font-family:var(--font-display);
+}
+.eyebrow::before{content:'';width:24px;height:1px;background:linear-gradient(90deg,var(--purple),transparent);flex-shrink:0;}
+h2.sec-title{
+  font-family:var(--font-display);
+  font-size:clamp(2rem,4vw,3.5rem);font-weight:800;
+  letter-spacing:-.5px;line-height:1.05;color:var(--text);
+}
+
+/* ── Glass card mixin ── */
+.glass-card{
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  backdrop-filter:blur(16px);
+}
+
+/* ── SERVICES ── */
+#services{background:var(--bg2);}
+#services::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(124,58,237,.12),transparent);
+  pointer-events:none;
+}
+.services-header{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;flex-wrap:wrap;margin-bottom:4rem;}
+.services-header p{max-width:420px;color:var(--muted);font-size:1rem;font-weight:300;}
+
+.services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5px;background:var(--glass-border);}
+.service-card{
+  background:var(--bg2);
+  padding:2.5rem 2rem;
+  transition:background .25s;position:relative;overflow:hidden;
+}
+.service-card::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 0% 100%,rgba(168,85,247,.08),transparent 60%);
+  opacity:0;transition:opacity .3s;
+}
+.service-card:hover{background:#0e0a2a;}
+.service-card:hover::after{opacity:1;}
+.service-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--purple),transparent);
+  transform:scaleX(0);transform-origin:center;transition:transform .5s ease;
+}
+.service-card:hover::before{transform:scaleX(1);}
+
+.svc-icon{
+  width:48px;height:48px;
+  background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.25);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;margin-bottom:1.5rem;
+  box-shadow:0 0 15px rgba(168,85,247,.1);
+  transition:box-shadow .2s,border-color .2s;
+}
+.service-card:hover .svc-icon{border-color:var(--purple);box-shadow:0 0 25px rgba(168,85,247,.3);}
+.svc-num{font-family:var(--font-display);font-size:.65rem;color:rgba(168,85,247,.3);letter-spacing:2px;margin-bottom:.6rem;}
+.svc-title{font-family:var(--font-display);font-size:1rem;font-weight:700;color:var(--text);margin-bottom:.75rem;letter-spacing:.5px;}
+.svc-desc{font-size:.88rem;color:var(--muted);line-height:1.65;font-weight:300;}
+
+/* ── FEATURES ── */
+#features{background:var(--bg);}
+.features-layout{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center;}
+.feat-visual{height:460px;display:flex;align-items:center;justify-content:center;position:relative;}
+
+.orbit-ring{
+  position:absolute;border-radius:50%;border:1px solid rgba(168,85,247,.2);
+  display:flex;align-items:center;justify-content:center;
+}
+.orbit-ring1{width:360px;height:360px;animation:spin 25s linear infinite;}
+.orbit-ring2{width:240px;height:240px;animation:spin 18s linear infinite reverse;}
+.orbit-ring3{width:120px;height:120px;animation:spin 12s linear infinite;border-color:rgba(217,70,239,.3);}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+.orbit-dot{
+  position:absolute;top:-5px;left:50%;transform:translateX(-50%);
+  width:10px;height:10px;border-radius:50%;
+}
+.orbit-dot1{background:var(--purple);box-shadow:0 0 12px var(--purple),0 0 24px var(--purple);}
+.orbit-dot2{background:var(--neon);box-shadow:0 0 12px var(--neon),0 0 24px var(--neon);}
+.orbit-dot3{background:var(--neon2);box-shadow:0 0 10px var(--neon2),0 0 20px var(--neon2);}
+.orbit-center{
+  position:absolute;width:72px;height:72px;border-radius:50%;
+  background:linear-gradient(135deg,var(--purple2),var(--neon));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-size:1.1rem;font-weight:900;color:#fff;
+  box-shadow:0 0 40px rgba(124,58,237,.6),0 0 80px rgba(124,58,237,.3);
+}
+
+.feature-list{display:flex;flex-direction:column;gap:1rem;margin-top:2.5rem;}
+.feat-item{
+  display:flex;gap:1.25rem;align-items:flex-start;
+  padding:1.25rem;
+  border:1px solid transparent;
+  transition:border-color .25s,background .25s;
+  cursor:default;
+}
+.feat-item:hover{border-color:var(--glass-border);background:var(--glass);}
+.feat-check{
+  width:32px;height:32px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--purple2),var(--neon));
+  display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;color:#fff;
+  box-shadow:0 0 14px rgba(124,58,237,.4);
+  margin-top:2px;
+}
+.feat-title{font-family:var(--font-display);font-size:.88rem;font-weight:700;margin-bottom:.3rem;color:var(--text);letter-spacing:.3px;}
+.feat-desc{font-size:.85rem;color:var(--muted);line-height:1.55;font-weight:300;}
+
+/* ── PRICING ── */
+#pricing{background:var(--bg2);}
+#pricing::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 50% 60% at 50% 100%,rgba(124,58,237,.1),transparent);
+  pointer-events:none;
+}
+.pricing-intro{max-width:540px;margin-bottom:4rem;}
+.pricing-intro p{color:var(--muted);font-size:1rem;margin-top:.75rem;font-weight:300;}
+
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;align-items:start;}
+.pricing-card{
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  backdrop-filter:blur(16px);
+  padding:2.5rem 2rem;position:relative;
+  transition:transform .3s,box-shadow .3s,border-color .3s;
+}
+.pricing-card:hover{transform:translateY(-6px);box-shadow:0 20px 60px rgba(124,58,237,.15);}
+.pricing-card.featured{
+  background:rgba(124,58,237,.12);
+  border-color:var(--purple);
+  box-shadow:0 0 40px rgba(124,58,237,.2),inset 0 0 40px rgba(124,58,237,.05);
+}
+.pricing-card.featured:hover{box-shadow:0 20px 60px rgba(124,58,237,.35),0 0 40px rgba(124,58,237,.25);}
+.p-badge{
+  position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+  background:linear-gradient(135deg,var(--purple2),var(--neon));
+  color:#fff;font-size:.68rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:2px;padding:.35rem 1.2rem;white-space:nowrap;
+  box-shadow:0 0 20px rgba(124,58,237,.5);
+  font-family:var(--font-display);
+}
+.p-plan{font-family:var(--font-display);font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:var(--muted);margin-bottom:1.25rem;}
+.pricing-card.featured .p-plan{color:var(--purple3);}
+.p-price{font-family:var(--font-display);font-size:3.5rem;font-weight:900;letter-spacing:-2px;line-height:1;margin-bottom:.4rem;color:var(--text);}
+.pricing-card.featured .p-price{
+  background:linear-gradient(135deg,var(--purple3),var(--neon2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.p-price sup{font-size:1.3rem;vertical-align:top;margin-top:.5rem;display:inline-block;}
+.p-period{font-size:.82rem;color:var(--muted);margin-bottom:2rem;}
+
+.p-features{list-style:none;display:flex;flex-direction:column;gap:.85rem;margin-bottom:2rem;}
+.p-features li{display:flex;align-items:center;gap:.75rem;font-size:.88rem;color:var(--muted);}
+.pricing-card.featured .p-features li{color:#c8b8f0;}
+.p-features li::before{
+  content:'✓';width:20px;height:20px;
+  background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.68rem;flex-shrink:0;color:var(--purple3);font-weight:700;
+}
+
+.p-btn{
+  display:block;width:100%;padding:.9rem;text-align:center;
+  font-family:var(--font-display);font-size:.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  cursor:pointer;text-decoration:none;
+  border:1px solid var(--glass-border);background:transparent;color:var(--purple3);
+  transition:border-color .2s,background .2s,color .2s,box-shadow .2s,transform .15s;
+}
+.p-btn:hover{border-color:var(--purple);background:rgba(168,85,247,.1);color:var(--text);box-shadow:0 0 20px rgba(168,85,247,.2);transform:translateY(-1px);}
+.pricing-card.featured .p-btn{
+  background:linear-gradient(135deg,var(--purple2),var(--neon));
+  border-color:transparent;color:#fff;
+  box-shadow:0 0 25px rgba(124,58,237,.4);
+}
+.pricing-card.featured .p-btn:hover{box-shadow:0 0 45px rgba(124,58,237,.7);transform:translateY(-1px);}
+
+/* ── TESTIMONIALS ── */
+#testimonials{background:var(--bg);}
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.5rem;margin-top:3rem;}
+.testi-card{
+  background:var(--glass);border:1px solid var(--glass-border);
+  backdrop-filter:blur(16px);padding:2rem;
+  transition:border-color .25s,transform .25s,box-shadow .25s;
+}
+.testi-card:hover{border-color:rgba(168,85,247,.35);transform:translateY(-4px);box-shadow:0 16px 48px rgba(124,58,237,.12);}
+.testi-q{font-size:2.5rem;line-height:1;margin-bottom:1rem;font-family:var(--font-display);
+  background:linear-gradient(135deg,var(--purple),var(--neon));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.testi-text{font-size:.9rem;color:#b8a8e0;line-height:1.7;margin-bottom:1.5rem;font-style:italic;font-weight:300;}
+.testi-author{display:flex;align-items:center;gap:.85rem;}
+.testi-avatar{
+  width:42px;height:42px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--purple2),var(--neon));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-size:.78rem;font-weight:700;color:#fff;
+  box-shadow:0 0 16px rgba(124,58,237,.4);
+}
+.testi-name{font-family:var(--font-display);font-weight:700;font-size:.88rem;color:var(--text);letter-spacing:.3px;}
+.testi-role{font-size:.75rem;color:var(--muted);}
+
+/* ── CTA ── */
+#cta{
+  text-align:center;
+  background:var(--bg2);
+  padding:8rem 5%;
+  position:relative;overflow:hidden;
+}
+#cta::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(124,58,237,.15),transparent);
+  pointer-events:none;
+}
+#cta h2{
+  font-family:var(--font-display);
+  font-size:clamp(2.2rem,6vw,5rem);font-weight:900;letter-spacing:-1px;line-height:1;
+  margin-bottom:1.5rem;
+  background:linear-gradient(135deg,var(--text),var(--purple3),var(--neon));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+#cta p{font-size:1.05rem;color:var(--muted);margin-bottom:2.5rem;max-width:480px;margin-left:auto;margin-right:auto;font-weight:300;}
+.cta-border{
+  display:inline-block;padding:1px;
+  background:linear-gradient(135deg,var(--purple2),var(--neon));
+  box-shadow:0 0 40px rgba(124,58,237,.4);
+  transition:box-shadow .3s;
+}
+.cta-border:hover{box-shadow:0 0 70px rgba(124,58,237,.7);}
+.cta-inner{
+  display:inline-flex;align-items:center;gap:.6rem;
+  background:var(--bg2);color:var(--purple3);
+  padding:.95rem 2.8rem;
+  font-family:var(--font-display);font-size:.8rem;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;text-decoration:none;
+  transition:background .2s,color .2s;
+}
+.cta-border:hover .cta-inner{background:transparent;color:#fff;}
+
+/* ── FOOTER ── */
+footer{background:var(--bg);border-top:1px solid var(--glass-border);padding:4rem 5% 2rem;position:relative;z-index:1;}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;padding-bottom:3rem;border-bottom:1px solid var(--glass-border);}
+.footer-logo{font-family:var(--font-display);font-size:1.4rem;font-weight:800;color:var(--text);text-decoration:none;letter-spacing:2px;display:block;margin-bottom:1rem;text-shadow:0 0 20px rgba(168,85,247,.4);}
+.footer-logo span{color:var(--purple);text-shadow:0 0 20px var(--purple);}
+.footer-brand p{font-size:.85rem;color:var(--muted);line-height:1.65;max-width:230px;font-weight:300;}
+.footer-col h4{font-family:var(--font-display);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:rgba(168,85,247,.5);margin-bottom:1.25rem;}
+.footer-col a{display:block;font-size:.85rem;color:var(--muted);text-decoration:none;margin-bottom:.65rem;transition:color .2s;}
+.footer-col a:hover{color:var(--purple3);}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:2rem;font-size:.78rem;color:rgba(149,128,200,.5);flex-wrap:wrap;gap:1rem;font-family:var(--font-display);letter-spacing:.5px;}
+
+/* ── Animations ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1);}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.reveal-d1{transition-delay:.1s}.reveal-d2{transition-delay:.2s}.reveal-d3{transition-delay:.3s}.reveal-d4{transition-delay:.4s}
+
+/* ── Responsive ── */
+@media(max-width:900px){
+  .features-layout{grid-template-columns:1fr;}
+  .feat-visual{display:none;}
+  .footer-top{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:640px){
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+  .hero-row{flex-direction:column;align-items:flex-start;}
+  .hero-stats{flex-wrap:wrap;gap:1.5rem;}
+  .footer-top{grid-template-columns:1fr;}
+  .services-header{flex-direction:column;align-items:flex-start;}
+}
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">NEX<span>ORA</span></a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#cta" class="nav-cta">Get Started</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#services" onclick="closeMobile()">Services</a>
+  <a href="#features" onclick="closeMobile()">Features</a>
+  <a href="#pricing" onclick="closeMobile()">Pricing</a>
+  <a href="#testimonials" onclick="closeMobile()">Reviews</a>
+  <a href="#cta" onclick="closeMobile()">Get Started →</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-scanline"></div>
+  <div class="hero-tag"><span class="pulse-dot"></span> Now in public beta</div>
+  <h1 class="hero-headline">
+    <span class="line1">BUILD SMARTER</span>
+    <span class="line2">SHIP FASTER</span>
+  </h1>
+  <div class="hero-row">
+    <p class="hero-desc">Nexora gives your team the tools to design, develop, and deploy with confidence — no bloat, no compromise.</p>
+    <div class="hero-actions">
+      <a href="#cta" class="btn-glow">Start for free →</a>
+      <a href="#features" class="btn-glass">See how it works</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div><div class="stat-num">12k+</div><div class="stat-label">Active teams</div></div>
+    <div><div class="stat-num">99.9%</div><div class="stat-label">Uptime SLA</div></div>
+    <div><div class="stat-num">4.9★</div><div class="stat-label">Avg. rating</div></div>
+    <div><div class="stat-num">&lt;2ms</div><div class="stat-label">Response time</div></div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-header">
+    <div>
+      <div class="eyebrow reveal">What we offer</div>
+      <h2 class="sec-title reveal">Everything your<br>team needs</h2>
+    </div>
+    <p class="reveal">From design system to deployment pipeline — one platform, zero overhead.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal"><div class="svc-icon">⚡</div><div class="svc-num">01</div><div class="svc-title">Lightning Deploy</div><p class="svc-desc">Push to production in seconds with zero-downtime deployments and instant rollbacks baked in.</p></div>
+    <div class="service-card reveal reveal-d1"><div class="svc-icon">🔒</div><div class="svc-num">02</div><div class="svc-title">Security First</div><p class="svc-desc">SOC2 compliant infrastructure with end-to-end encryption, audit logs, and automated threat detection.</p></div>
+    <div class="service-card reveal reveal-d2"><div class="svc-icon">📊</div><div class="svc-num">03</div><div class="svc-title">Analytics Suite</div><p class="svc-desc">Real-time dashboards with custom KPIs, funnel analysis, and automated weekly reports.</p></div>
+    <div class="service-card reveal reveal-d3"><div class="svc-icon">🔗</div><div class="svc-num">04</div><div class="svc-title">Integrations</div><p class="svc-desc">Connect to 200+ tools instantly — Slack, GitHub, Notion, Stripe, and more with one-click setup.</p></div>
+    <div class="service-card reveal reveal-d4"><div class="svc-icon">🤝</div><div class="svc-num">05</div><div class="svc-title">Team Collab</div><p class="svc-desc">Live cursors, comments, version history, and role-based permissions to keep everyone aligned.</p></div>
+    <div class="service-card reveal reveal-d4"><div class="svc-icon">🌍</div><div class="svc-num">06</div><div class="svc-title">Global CDN</div><p class="svc-desc">Serve your app from 60+ edge locations worldwide with automatic failover and geo-routing.</p></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="features-layout">
+    <div class="feat-visual reveal">
+      <div class="orbit-ring orbit-ring1"><div class="orbit-dot orbit-dot1"></div></div>
+      <div class="orbit-ring orbit-ring2"><div class="orbit-dot orbit-dot2"></div></div>
+      <div class="orbit-ring orbit-ring3"><div class="orbit-dot orbit-dot3"></div></div>
+      <div class="orbit-center">NX</div>
+    </div>
+    <div>
+      <div class="eyebrow reveal">Why Nexora</div>
+      <h2 class="sec-title reveal">Built for<br>the long run</h2>
+      <div class="feature-list">
+        <div class="feat-item reveal reveal-d1"><div class="feat-check">✓</div><div><div class="feat-title">Zero vendor lock-in</div><p class="feat-desc">Export your data, configurations, and workflows at any time. You own everything.</p></div></div>
+        <div class="feat-item reveal reveal-d2"><div class="feat-check">✓</div><div><div class="feat-title">Open-source core</div><p class="feat-desc">The foundation is open and auditable. Enterprise features sit on top, never gatekeeping.</p></div></div>
+        <div class="feat-item reveal reveal-d3"><div class="feat-check">✓</div><div><div class="feat-title">Scales automatically</div><p class="feat-desc">From 10 to 10 million users with no config changes. Infra that grows with you.</p></div></div>
+        <div class="feat-item reveal reveal-d4"><div class="feat-check">✓</div><div><div class="feat-title">24/7 human support</div><p class="feat-desc">Real engineers answer your tickets — no bots, no 48-hour queues, no upsells.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="pricing-intro reveal">
+    <div class="eyebrow">Pricing</div>
+    <h2 class="sec-title">Simple,<br>transparent pricing</h2>
+    <p>No hidden fees. No surprise invoices. Cancel anytime.</p>
+  </div>
+  <div class="pricing-grid">
+    <div class="pricing-card reveal">
+      <div class="p-plan">Starter</div>
+      <div class="p-price"><sup>$</sup>0</div>
+      <div class="p-period">Free forever</div>
+      <ul class="p-features"><li>Up to 3 projects</li><li>5 GB storage</li><li>Community support</li><li>Basic analytics</li><li>1 team member</li></ul>
+      <a href="#" class="p-btn">Get started free</a>
+    </div>
+    <div class="pricing-card featured reveal reveal-d1">
+      <div class="p-badge">Most popular</div>
+      <div class="p-plan">Pro</div>
+      <div class="p-price"><sup>$</sup>29</div>
+      <div class="p-period">per month / billed annually</div>
+      <ul class="p-features"><li>Unlimited projects</li><li>100 GB storage</li><li>Priority support</li><li>Advanced analytics</li><li>Up to 10 members</li></ul>
+      <a href="#" class="p-btn">Start Pro trial</a>
+    </div>
+    <div class="pricing-card reveal reveal-d2">
+      <div class="p-plan">Enterprise</div>
+      <div class="p-price"><sup>$</sup>99</div>
+      <div class="p-period">per month / billed annually</div>
+      <ul class="p-features"><li>Unlimited everything</li><li>1 TB storage</li><li>Dedicated support</li><li>Custom integrations</li><li>Unlimited members</li></ul>
+      <a href="#" class="p-btn">Contact sales</a>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="eyebrow reveal">Testimonials</div>
+  <h2 class="sec-title reveal">Loved by 10,000+ builders</h2>
+  <div class="testi-grid">
+    <div class="testi-card reveal"><div class="testi-q">"</div><p class="testi-text">Nexora cut our deployment time from 40 minutes to under 30 seconds. The team was genuinely shocked.</p><div class="testi-author"><div class="testi-avatar">SK</div><div><div class="testi-name">Sara Khan</div><div class="testi-role">CTO, Launchpad Inc.</div></div></div></div>
+    <div class="testi-card reveal reveal-d1"><div class="testi-q">"</div><p class="testi-text">We evaluated 6 platforms. Nexora was the only one that actually delivered on its uptime promise in production.</p><div class="testi-author"><div class="testi-avatar">MR</div><div><div class="testi-name">Marcus Reid</div><div class="testi-role">Lead Engineer, Hive</div></div></div></div>
+    <div class="testi-card reveal reveal-d2"><div class="testi-q">"</div><p class="testi-text">The analytics suite alone is worth the price. We cancelled three other subscriptions the same week we signed up.</p><div class="testi-author"><div class="testi-avatar">AJ</div><div><div class="testi-name">Aisha Johal</div><div class="testi-role">Product Manager, Arclight</div></div></div></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <h2>Ready to build<br>something great?</h2>
+  <p>Join thousands of teams who ship faster with Nexora. Start free — no credit card required.</p>
+  <a href="#" class="cta-border"><span class="cta-inner">Get started for free →</span></a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="footer-logo">NEX<span>ORA</span></a>
+      <p>The all-in-one platform for teams who care about speed, security, and scale.</p>
+    </div>
+    <div class="footer-col"><h4>Product</h4><a href="#">Features</a><a href="#">Pricing</a><a href="#">Changelog</a><a href="#">Roadmap</a></div>
+    <div class="footer-col"><h4>Company</h4><a href="#">About</a><a href="#">Blog</a><a href="#">Careers</a><a href="#">Press</a></div>
+    <div class="footer-col"><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Security</a><a href="#">Cookies</a></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 NEXORA INC. ALL RIGHTS RESERVED.</span>
+    <span>MADE WITH ♥ FOR BUILDERS EVERYWHERE</span>
+  </div>
+</footer>
+
+<script>
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target);} });
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click',()=>{hamburger.classList.toggle('open');mobileMenu.classList.toggle('open');});
+function closeMobile(){hamburger.classList.remove('open');mobileMenu.classList.remove('open');}
+
+const nav = document.querySelector('nav');
+window.addEventListener('scroll',()=>{
+  nav.style.padding = window.scrollY>40?'.85rem 5%':'1.2rem 5%';
+  nav.style.transition='padding .3s ease';
+},{passive:true});
+
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll',()=>{
+  let cur='';
+  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-120)cur=s.id;});
+  navLinks.forEach(a=>{a.style.color=a.getAttribute('href')==='#'+cur?'var(--purple3)':'';});
+},{passive:true});
+</script>
+</body>
+</html>
